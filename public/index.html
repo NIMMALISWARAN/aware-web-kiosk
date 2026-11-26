@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AWaRe Smart Recycling</title>
+  <link rel="stylesheet" href="/style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+  <div class="app">
+    <h1>AWaRe Smart Recycling</h1>
+    <div class="sub" id="kioskBadge">Kiosk: KIOSK-01</div>
+
+    <!-- AUTH VIEW -->
+    <div id="authView" class="card">
+      <div class="tabs">
+        <button id="tabRegister" class="tab active" onclick="switchTab('register')">New User Register</button>
+        <button id="tabLogin" class="tab" onclick="switchTab('login')">Login</button>
+      </div>
+      <div id="authError" class="error hidden"></div>
+
+      <form id="authForm" onsubmit="handleAuth(event)">
+        <div id="nameGroup">
+          <label>Full Name</label>
+          <input type="text" id="nameInput" placeholder="e.g. Aiman Hakim" />
+        </div>
+        <label>Email Address</label>
+        <input type="email" id="emailInput" placeholder="you@example.com" required />
+        <label>Password</label>
+        <input type="password" id="passwordInput" placeholder="Create or enter password" required />
+        <button type="submit" class="primary" id="submitBtn">Register & Connect to Kiosk</button>
+      </form>
+    </div>
+
+    <!-- DASHBOARD VIEW -->
+    <div id="dashboardView" class="hidden">
+      <div class="points-box">
+        <div class="points-label">TOTAL REWARD POINTS</div>
+        <div class="points-val" id="pointsDisplay">0 pts</div>
+        <div class="welcome-text" id="welcomeName">Welcome!</div>
+      </div>
+
+      <div id="statusBanner" class="status on">CONNECTED TO KIOSK-01 — PLACE ITEM ON SCALE</div>
+
+      <div class="card">
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-num" id="plasticCount">0</div>
+            <div class="stat-lbl">Plastic Bottles (+5)</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num" id="aluCount">0</div>
+            <div class="stat-lbl">Aluminium Cans (+10)</div>
+          </div>
+        </div>
+
+        <div class="section-title">Recent Recycling Activity</div>
+        <div id="historyList" class="history-list">
+          No items dropped yet. Place a bottle or can on the kiosk!
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="text-align: center;">No-Hardware Simulator (Test Without Pico)</div>
+        <div class="sim-row">
+          <button class="sim-btn plastic" onclick="simulateDrop('PLASTIC')">+ Simulate Plastic</button>
+          <button class="sim-btn alu" onclick="simulateDrop('ALUMINIUM')">+ Simulate Aluminium</button>
+        </div>
+      </div>
+
+      <button class="secondary" onclick="logout()">Finish & Disconnect Kiosk</button>
+    </div>
+
+    <!-- PRINTABLE KIOSK QR -->
+    <div class="card qr-card">
+      <div class="qr-title">Printable Kiosk QR Code</div>
+      <div class="qr-hint">Print & paste this on the kiosk. Users scan with any phone camera.</div>
+      <div id="qrcode"></div>
+      <div id="qrUrlText" class="qr-url"></div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
