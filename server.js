@@ -140,7 +140,7 @@ app.post('/api/kiosk/disconnect', (req, res) => {
 
 // 5. Receive Classification Event from main-2.py (OR Web Simulator)
 app.post('/api/kiosk/recycle', (req, res) => {
-  const { material, kioskId = 'KIOSK-01' } = req.body || {};
+  const { material, kioskId = 'KIOSK-01', weight } = req.body || {};
   const normalizedMaterial = String(material || '').toUpperCase();
 
   if (!['PLASTIC', 'ALUMINIUM'].includes(normalizedMaterial)) {
@@ -163,7 +163,19 @@ app.post('/api/kiosk/recycle', (req, res) => {
     return res.status(404).json({ error: 'Session user not found.' });
   }
 
-  const pointsEarned = normalizedMaterial === 'ALUMINIUM' ? 10 : 5;
+  const parsedWeight = Number(weight);
+  const weightGrams =
+    Number.isFinite(parsedWeight) && parsedWeight > 0
+      ? Number(parsedWeight.toFixed(1))
+      : normalizedMaterial === 'ALUMINIUM'
+      ? 14.0
+      : 18.0;
+
+  const pointsEarned =
+    normalizedMaterial === 'ALUMINIUM'
+      ? Math.max(10, Math.round(weightGrams * 0.75))
+      : Math.max(5, Math.round(weightGrams * 0.30));
+
   user.points += pointsEarned;
   if (normalizedMaterial === 'PLASTIC') user.plasticCount += 1;
   if (normalizedMaterial === 'ALUMINIUM') user.aluminiumCount += 1;
@@ -172,6 +184,7 @@ app.post('/api/kiosk/recycle', (req, res) => {
     id: Date.now(),
     kioskId,
     material: normalizedMaterial,
+    weight: weightGrams,
     pointsEarned,
     timestamp: new Date().toISOString(),
   };
@@ -180,11 +193,14 @@ app.post('/api/kiosk/recycle', (req, res) => {
 
   writeDB(db);
 
-  console.log(`[RECYCLE] ${user.name} recycled ${normalizedMaterial} (+${pointsEarned} pts) -> Total: ${user.points} pts`);
+  console.log(
+    `[RECYCLE] ${user.name} recycled ${normalizedMaterial} (${weightGrams} g, +${pointsEarned} pts) -> Total: ${user.points} pts`
+  );
   res.json({
     success: true,
     userName: user.name,
     material: normalizedMaterial,
+    weight: weightGrams,
     pointsEarned,
     totalPoints: user.points,
   });

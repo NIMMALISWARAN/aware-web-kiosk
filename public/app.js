@@ -99,13 +99,20 @@ async function refreshUser() {
     const list = document.getElementById('historyList');
     if (currentUser.history && currentUser.history.length > 0) {
       list.innerHTML = currentUser.history
-        .map(
-          (item) => `
+        .map((item) => {
+          const weightBadge =
+            item.weight != null
+              ? `<span style="color:#555;font-weight:500;margin-right:10px;">${Number(item.weight).toFixed(1)} g</span>`
+              : '';
+          return `
           <div class="history-item">
             <span><strong>${item.material}</strong> (${new Date(item.timestamp).toLocaleTimeString()})</span>
-            <span style="color:#2e7d32;font-weight:700;">+${item.pointsEarned} pts</span>
-          </div>`
-        )
+            <span>
+              ${weightBadge}
+              <span style="color:#2e7d32;font-weight:700;">+${item.pointsEarned} pts</span>
+            </span>
+          </div>`;
+        })
         .join('');
     }
   } catch (e) {}
@@ -120,10 +127,15 @@ function showDashboard() {
 }
 
 async function simulateDrop(material) {
+  const sampleWeight = material === 'ALUMINIUM' ? 14.0 : 18.0;
   await fetch('/api/kiosk/recycle', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ material, kioskId: KIOSK_ID || 'KIOSK-01' }),
+    body: JSON.stringify({
+      material,
+      kioskId: KIOSK_ID || 'KIOSK-01',
+      weight: sampleWeight,
+    }),
   });
   refreshUser();
 }
